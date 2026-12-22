@@ -22,6 +22,9 @@ pub enum Error {
 
     #[error("Multi-agent eventsource stream failed: {0:?}")]
     EventSource(Box<reqwest_eventsource::Error>),
+
+    #[error("BYOP provider error: {0}")]
+    Byop(String),
 }
 
 cfg_if::cfg_if! {
@@ -61,6 +64,23 @@ pub async fn generate_multi_agent_output_with_dispatch_observer(
     team_uid: Option<String>,
     mut on_dispatch: Option<impl FnOnce() + Send + 'static>,
 ) -> Result<OutputStream, Error> {
+    // BYOP: when a local provider is configured, the turn is served entirely on this
+    // machine. No gateway, no account and no access token are involved.
+    if byop::is_enabled() {
+        if let Some(on_dispatch) = on_dispatch.take() {
+            on_dispatch();
+        }
+        let output_stream = byop::generate(request.clone())
+            .map(|result| result.map_err(|error| Error::Byop(error.to_string())));
+        cfg_if::cfg_if! {
+            if #[cfg(target_family = "wasm")] {
+                return Ok(output_stream.boxed_local());
+            } else {
+                return Ok(output_stream.boxed());
+            }
+        }
+    }
+
     let auth_token = client
         .get_or_refresh_access_token()
         .await

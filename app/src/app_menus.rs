@@ -242,7 +242,7 @@ fn make_new_app_menu(ctx: &AppContext) -> Menu {
         None,
     )));
     menu_items.push(MenuItem::Standard(StandardAction::Quit));
-    Menu::new("Warp", menu_items)
+    Menu::new("Warko", menu_items)
 }
 
 fn make_new_file_menu(ctx: &AppContext) -> Menu {

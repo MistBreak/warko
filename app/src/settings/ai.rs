@@ -2275,10 +2275,14 @@ impl AISettings {
     }
 
     pub fn is_any_ai_enabled(&self, app: &AppContext) -> bool {
-        // Disable AI for anonymous and logged-out users.
-        let is_anonymous_or_logged_out = AuthStateProvider::as_ref(app)
-            .get()
-            .is_anonymous_or_logged_out();
+        // Warko: when a local BYOP provider is configured the agent never talks to Warp's
+        // servers, so no account is required. Without one, an anonymous or logged-out user
+        // still cannot use AI, because the official gateway needs credentials.
+        let requires_account = !byop::is_enabled();
+        let is_anonymous_or_logged_out = requires_account
+            && AuthStateProvider::as_ref(app)
+                .get()
+                .is_anonymous_or_logged_out();
 
         *self.is_any_ai_enabled
             && !is_anonymous_or_logged_out

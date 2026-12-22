@@ -2023,6 +2023,16 @@ impl LLMPreferences {
 
     /// No auth required (i.e. to populate the pre-login onboarding picker).
     fn refresh_public_models(&self, ctx: &mut ModelContext<Self>) {
+        // Warko runs without a Warp account or onboarding; skip polling Warp's servers
+        // when logged out unless the user explicitly requested the Warp login flow.
+        if byop::is_enabled()
+            || !std::env::var("WARKO_REQUIRE_LOGIN")
+                .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
+                .unwrap_or(false)
+        {
+            return;
+        }
+
         let ai_api_client = ServerApiProvider::as_ref(ctx).get_ai_client();
         ctx.spawn(
             async move { ai_api_client.get_free_available_models(None).await },

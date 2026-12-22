@@ -4,7 +4,7 @@ use warp_web_event_bus::{WarpEvent, emit_event};
 
 use super::browser_url_resolution::resolve_browser_url;
 
-const DEFAULT_TITLE: &str = "Warp";
+const DEFAULT_TITLE: &str = "Warko";
 
 pub fn update_browser_url(url: Option<Url>, force_redirect: bool) {
     let current_url = parse_current_url();

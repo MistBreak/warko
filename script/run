@@ -26,12 +26,12 @@ COMMON_SKILLS_TARGET="${WARP_COMMON_SKILLS_INSTALL_TARGET:-}"
 ./script/install_channel_config || echo "Skipping internal channel config installation (no repo access)."
 
 
-# If warp_channel_config is on PATH, build the Local channel binary; otherwise build the OSS channel.
+# If warp_channel_config is on PATH, build the Local channel binary; otherwise build Warko (OSS channel).
 if command -v warp-channel-config &>/dev/null; then
     WARP_BIN_NAME="warp"
     WARP_CHANNEL="local"
 else
-    WARP_BIN_NAME="warp-oss"
+    WARP_BIN_NAME="warko"
     WARP_CHANNEL="oss"
 fi
 

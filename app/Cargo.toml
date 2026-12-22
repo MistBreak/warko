@@ -1,7 +1,7 @@
 [package]
-authors = ["Warp Team <dev@warp.dev>"]
-default-run = "warp-oss"
-description = "The cloud-backed terminal for individuals and teams"
+authors = ["Warko Contributors", "Warp Team <dev@warp.dev>"]
+default-run = "warko"
+description = "An open-source terminal and local coding agent — bring your own provider"
 edition = "2024"
 autobins = false
 name = "warp"
@@ -18,7 +18,7 @@ path = "src/lib.rs"
 # flag overrides). Otherwise these binaries are exactly identical to our main binary.
 
 [[bin]]
-name = "warp-oss"
+name = "warko"
 path = "src/bin/oss.rs"
 test = false
 
@@ -51,6 +51,7 @@ test = false
 [dependencies]
 addr = "0.15.6"
 ai.workspace = true
+byop.workspace = true
 ai_types.workspace = true
 alphanumeric-sort = "1.5.7"
 anyhow.workspace = true
@@ -591,7 +592,6 @@ default = [
     "integration_command",
     "artifact_command",
     "conversation_api",
-    "cloud_environments",
     "create_environment_slash_command",
     "code_review_find",
     "async_find",
@@ -622,11 +622,7 @@ default = [
     "bundled_skills",
     "ambient_agents_rtc",
     "cloud_mode",
-    "cloud_mode_from_local_session",
     "cloud_mode_image_context",
-    "agent_mode_computer_use",
-    "background_computer_use",
-    "computer_use_mcp",
     "oz_platform_skills",
     "oz_identity_federation",
     "sync_ambient_plans",
@@ -707,9 +703,6 @@ default = [
     "remote_code_review",
     "git_operations_in_code_review",
     "terminal_lifecycle_recovery",
-    "cloud_runners",
-    "cloud_agent_runners",
-    "cloud_agent_execution_config",
     "session_agent_messages",
     "session_lifecycle_events",
     "file_backed_execution_profiles",
@@ -1060,14 +1053,14 @@ stored_screenshots = []
 cloud_agent_shell_respawn = []
 acp_harness = []
 
-[package.metadata.bundle.bin.warp-oss]
+[package.metadata.bundle.bin.warko]
 category = "public.app-category.developer-tools"
-copyright = "© 2025, Denver Technologies, Inc"
-identifier = "dev.warp.WarpOss"
-name = "WarpOss"
+copyright = "© 2026, Warko Contributors & Denver Technologies, Inc"
+identifier = "dev.warko.Warko"
+name = "Warko"
 resources = ["assets/onboarding"]
 icon = ["channels/oss/icon/no-padding/512x512.png", "channels/oss/icon/no-padding/icon.ico"]
-short_description = "The open-source, cloud-backed terminal for individuals and teams."
+short_description = "An open-source terminal and local coding agent — bring your own provider."
 
 [package.metadata.bundle.bin.stable]
 category = "public.app-category.developer-tools"

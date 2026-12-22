@@ -1,0 +1,76 @@
+name: Release Warko
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional tag or version label for manual builds"
+        required: false
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos-arm64:
+    name: Build Warko.app (macOS Apple Silicon)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure Xcode Metal Toolchain is installed
+        run: xcodebuild -downloadComponent MetalToolchain || true
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Install cargo-bundle
+        run: cargo install cargo-bundle --locked
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build and bundle Warko.app
+        run: |
+          pushd app
+          cargo bundle --release --target aarch64-apple-darwin --bin warko --features "gui,release_bundle"
+          popd
+          APP_PATH="target/aarch64-apple-darwin/release/bundle/osx/Warko.app"
+          ./script/macos/add_framework_rpath "$APP_PATH/Contents/MacOS/warko"
+          WARP_SCHEME_NAME="warko" WARP_PLIST_PATH="$APP_PATH/Contents/Info.plist" ./script/update_plist
+          SKIP_SETTINGS_SCHEMA=1 NO_LICENSES=1 ./script/prepare_bundled_resources "$APP_PATH/Contents/Resources" oss
+          ./script/compile_icon oss "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+
+      - name: Package Warko-macos-arm64.zip & DMG
+        run: |
+          APP_PATH="target/aarch64-apple-darwin/release/bundle/osx/Warko.app"
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" dist/Warko-macos-arm64.zip
+          hdiutil create -volname "Warko" -srcfolder "$APP_PATH" -ov -format UDZO dist/Warko-macos-arm64.dmg
+          shasum -a 256 dist/Warko-macos-arm64.zip dist/Warko-macos-arm64.dmg > dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Warko-macos-arm64
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/Warko-macos-arm64.dmg
+            dist/Warko-macos-arm64.zip
+            dist/SHA256SUMS.txt

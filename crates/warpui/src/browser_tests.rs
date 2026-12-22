@@ -19,6 +19,7 @@ fn safe_browser_open_url_accepts_browser_safe_urls() {
 #[test]
 fn safe_browser_open_url_accepts_warp_channel_urls() {
     for scheme in [
+        "warko",
         "warp",
         "warppreview",
         "warpdev",

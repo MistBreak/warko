@@ -30,6 +30,7 @@ publish = false
 [workspace.dependencies]
 # Local workspace crates. This lets us reference them in other crates without specifying a path.
 ai = { path = "crates/ai" }
+byop = { path = "crates/byop" }
 ai_types = { path = "crates/ai_types" }
 app-installation-detection = { path = "crates/app-installation-detection" }
 asset_cache = { path = "crates/asset_cache" }
@@ -246,6 +247,7 @@ pprof = "0.15.0"
 prost = "0.14.3"
 prost-build = "0.14.3"
 prost-reflect = "0.16.3"
+minijinja = { version = "2.5", features = ["loader", "builtins"] }
 prost-types = "0.14.3"
 qrcode = { version = "0.14.1", default-features = false }
 rand = "0.8.6"

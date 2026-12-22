@@ -3225,9 +3225,10 @@ fn render_global_ai_toggle(
     let is_ai_disabled_due_to_remote_session_org_policy =
         AISettings::as_ref(app).is_ai_disabled_due_to_remote_session_org_policy(app);
 
-    let is_anonymous = AuthStateProvider::as_ref(app)
-        .get()
-        .is_anonymous_or_logged_out();
+    let is_anonymous = !byop::is_enabled()
+        && AuthStateProvider::as_ref(app)
+            .get()
+            .is_anonymous_or_logged_out();
 
     let mut row = Flex::row().with_cross_axis_alignment(CrossAxisAlignment::Center);
 
@@ -6089,6 +6090,7 @@ impl SettingsWidget for ApiKeysWidget {
                     }
                 }
             } else if FeatureFlag::SoloUserByok.is_enabled()
+                && !byop::is_enabled()
                 && auth_state.is_anonymous_or_logged_out()
             {
                 vec![
